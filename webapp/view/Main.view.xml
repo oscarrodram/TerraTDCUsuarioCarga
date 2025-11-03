@@ -1,0 +1,140 @@
+<mvc:View
+    controllerName="ztdcusuariocarga.ztdcusuariocarga.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:uiTable="sap.ui.table">
+    <Page id="page" title="{= 'Nombre: ' + ${/nombreResponsable} + ' - Tarjeta: ' + ${/tarjeta} }">
+        <f:DynamicPage id="dynamicPageCargaComprobantes" showFooter="false" fitContent="false">
+            <f:header>
+                <f:DynamicPageHeader id="dynamicPageHeaderCargaComprobantes">
+                    <HBox id="hboxFiltrosCargaComprobantes" wrap="Wrap" alignItems="Start" justifyContent="Start">
+                        <VBox id="vboxFiltroRangoFechas" width="220px" class="sapUiSmallMarginBegin" visible="{visibility>/filtroRangoFechas}">
+                            <Label id="labelRangoFechas" text="{i18n>filtroRangoFechas}"/>
+                            <DateRangeSelection id="dateRangeRangoFechas" width="100%" delimiter=" - " />
+                        </VBox>
+                        <VBox id="vboxFiltroNombreProveedor" width="220px" class="sapUiSmallMarginBegin" visible="{visibility>/filtroNombreProveedor}">
+                            <Label id="labelNombreProveedor" text="{i18n>filtroNombreProveedor}"/>
+                            <MultiInput id="multiInputNombreProveedor"
+                                showValueHelp="true"
+                                valueHelpRequest="onValueHelpRequest"
+                                showSuggestion="true"
+                                suggest="onSuggestFilters"
+                                tokens="{path: 'multiSelect>/multiInputNombreProveedor', templateShareable: false}"
+                                tokenUpdate="onTokenUpdate">
+                                <tokens>
+                                    <Token text="{multiSelect>}" key="{multiSelect>}" />
+                                </tokens>
+                            </MultiInput>
+                        </VBox>
+                        <VBox id="vboxFiltroEstatus" width="220px" class="sapUiSmallMarginBegin" visible="{visibility>/filtroEstatus}">
+                            <Label id="labelEstatus" text="{i18n>filtroEstatus}"/>
+                            <MultiInput id="multiInputEstatus"
+                                showValueHelp="true"
+                                valueHelpRequest="onValueHelpRequest"
+                                showSuggestion="true"
+                                suggest="onSuggestFilters"
+                                tokens="{path: 'multiSelect>/multiInputEstatus', templateShareable: false}"
+                                tokenUpdate="onTokenUpdate">
+                                <tokens>
+                                    <Token text="{multiSelect>}" key="{multiSelect>}" />
+                                </tokens>
+                            </MultiInput>
+                        </VBox>
+                    </HBox>
+                    <Toolbar id="toolbarAccionesFiltrosCargaComprobantes">
+                        <ToolbarSpacer id="toolbarSpacerFiltrosCargaComprobantes"/>
+                        <!--<Button id="btnLimpiarFiltrosCargaComprobantes" text="Limpiar Filtros" type="Transparent" press="clearAllFilters" visible="{filterState>/isFiltered}"/>-->
+                        <Button id="btnBuscarCargaComprobantes" text="{i18n>btnBuscar}" type="Emphasized" press="onSearchFixedAssets"/>
+                        <Button id="btnAdaptarFiltrosCargaComprobantes" text="{i18n>btnChangeFilters}" type="Default" press="onAdaptarFiltros"/>
+                    </Toolbar>
+                </f:DynamicPageHeader>
+            </f:header>
+            <f:content>
+                <uiTable:Table
+                    id="tablaCargaComprobantes"
+                    title="{= ${i18n>tableTitle} + ' (' + ${/filterState/filteredCount} + ' de ' + ${/filterState/totalCount} + ')' }"
+                    rows="{/items}"
+                    selectionMode="None"
+                    columnHeaderVisible="true"
+                    width="auto"
+                    visibleRowCountMode="Auto">
+                    <uiTable:extension>
+                        <Toolbar id="toolbarBotonesTablaCargaComprobantes">
+                            <ToolbarSpacer id="toolbarSpacerBotonesTablaCargaComprobantes"/>
+                            <Button icon="sap-icon://excel-attachment"
+                                    tooltip="Descargar Excel"
+                                    type="Transparent"
+                                    press="onDownloadExcel"
+                                    id="btnDescargarExcelCargaComprobantes"/>
+                            <Button icon="sap-icon://action-settings"
+                                    tooltip="Configuración de tabla"
+                                    type="Transparent"
+                                    press="onSettingsPress"
+                                    id="btnConfigurarTablaCargaComprobantes"/>
+                        </Toolbar>
+                    </uiTable:extension>
+                    <uiTable:columns>
+                        <uiTable:Column id="colDocumento" width="10rem" filterProperty="docUser" visible="{columnVisibility>/colDocumento}">
+                            <Label id="labelColDocumento" text="Documento"/>
+                            <uiTable:template>
+                                <Text id="txtColDocumento" text="{docUser}" />
+                            </uiTable:template>
+                        </uiTable:Column>
+                        <uiTable:Column id="colConcepto" width="10rem" filterProperty="concepto" visible="{columnVisibility>/colConcepto}">
+                            <Label id="labelColConcepto" text="{i18n>colConcepto}"/>
+                            <uiTable:template>
+                                <Text id="txtColConcepto" text="{concepto}" />
+                            </uiTable:template>
+                        </uiTable:Column>
+                        <uiTable:Column id="colImporte" width="10rem" filterProperty="importe" visible="{columnVisibility>/colImporte}">
+                            <Label id="labelColImporte" text="{i18n>colImporte}"/>
+                            <uiTable:template>
+                                <Link id="linkColImporte"
+                                    text="{importe}"
+                                    press="onGetImporte"
+                                    tooltip="Ver Importe"
+                                    enabled="{= !!${importe} }"/>
+                            </uiTable:template>
+                        </uiTable:Column>
+                        <uiTable:Column id="colFecha" width="11.25rem" filterProperty="fecha" visible="{columnVisibility>/colFecha}">
+                            <Label id="labelColFecha" text="{i18n>colFecha}"/>
+                            <uiTable:template>
+                                <Text id="txtColFecha" text="{fecha}" />
+                            </uiTable:template>
+                        </uiTable:Column>
+                        <uiTable:Column id="colNombreProveedor" width="8.75rem" filterProperty="nombreProveedor" visible="{columnVisibility>/colNombreProveedor}">
+                            <Label id="labelColNombreProveedor" text="{i18n>colNombreProveedor}"/>
+                            <uiTable:template>
+                                <Text id="txtColNombreProveedor" text="{nombreProveedor}" />
+                            </uiTable:template>
+                        </uiTable:Column>
+                        <uiTable:Column id="colEstatus" width="9.375rem" filterProperty="estatus" visible="{columnVisibility>/colEstatus}">
+                            <Label id="labelColEstatus" text="{i18n>colEstatus}"/>
+                            <uiTable:template>
+                                <Text id="txtColEstatus" text="{estatus}" />
+                            </uiTable:template>
+                        </uiTable:Column>
+                        <uiTable:Column id="colCargaDocumentos" width="14rem" visible="{columnVisibility>/colCargaDocumentos}">
+                            <Label id="labelColCargaDocumentos" text="{i18n>colCargaDocumentos}" />
+                            <uiTable:template>
+                                <Button id="btnCargaComprobante"
+                                    text="Cargar documentos"
+                                    press="onOpenPopover"
+                                    icon="sap-icon://document"
+                                    tooltip="Comprobante de pago"/>
+                            </uiTable:template>
+                        </uiTable:Column>
+                        <uiTable:Column id="colEliminar" width="7.5rem" filterProperty="PROGN" visible="{columnVisibility>/colEliminar}">
+                            <Label id="labelColEliminar" text="{i18n>colEliminar}"/>
+                            <uiTable:template>
+                                <Button id="btnEliminarComprobante" type="Reject" icon="sap-icon://delete" tooltip="Eliminar" press="onDeleteRow"/>
+                            </uiTable:template>
+                        </uiTable:Column>
+                    </uiTable:columns>
+                </uiTable:Table>
+            </f:content>
+        </f:DynamicPage>
+    </Page>
+</mvc:View>
